@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>داشبورد تعاملی تحول دیجیتال سیم‌سازی</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;700;800&family=Poppins:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Vazirmatn', 'sans-serif'],
+                        en: ['Poppins', 'sans-serif'],
+                    },
+                    colors: {
+                        dark: '#0f172a',
+                        card: '#1e293b',
+                        primary: '#3b82f6',
+                        accent: '#22d3ee',
+                        success: '#10b981',
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-out forwards',
+                        'slide-up': 'slideUp 0.5s ease-out forwards',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0b1120;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #3b82f6; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #22d3ee; }
+
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-item.active {
+            background: linear-gradient(90deg, rgba(59,130,246,0.2) 0%, transparent 100%);
+            border-right: 4px solid #22d3ee;
+            color: #22d3ee;
+        }
+
+        .nav-item {
+            transition: all 0.3s ease;
+            border-right: 4px solid transparent;
+        }
+        
+        .nav-item:hover:not(.active) {
+            background: rgba(255,255,255,0.05);
+            color: #f8fafc;
+        }
+
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: slideUp 0.4s ease-out forwards;
+        }
+
+        /* SVG Chart Animations */
+        .chart-line {
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+            animation: drawLine 2s ease-out forwards;
+        }
+        @keyframes drawLine {
+            to { stroke-dashoffset: 0; }
+        }
+
+        .gradient-text {
+            background: linear-gradient(90deg, #22d3ee, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden text-sm md:text-base">
+
+    <aside class="w-64 glass-panel h-full flex flex-col shadow-2xl z-20 flex-shrink-0 hidden md:flex border-l border-slate-800">
+        <div class="p-6 text-center border-b border-slate-800">
+            <div class="w-16 h-16 rounded-full bg-slate-800 border-2 border-accent mx-auto flex items-center justify-center mb-4 shadow-[0_0_15px_rgba(34,211,238,0.3)]">
+                <i class="fa-solid fa-microchip text-3xl text-accent"></i>
+            </div>
+            <h1 class="font-bold text-lg text-white">داشبورد هوشمندسازی</h1>
+            <p class="text-xs text-slate-400 mt-1">صنعت سیم‌سازی</p>
+        </div>
+
+        <nav class="flex-1 overflow-y-auto py-4">
+            <ul class="space-y-2">
+                <li>
+                    <button onclick="switchTab('dashboard')" id="btn-dashboard" class="nav-item active w-full text-right px-6 py-3 flex items-center gap-3 text-slate-300 font-medium">
+                        <i class="fa-solid fa-chart-line w-5 text-center"></i> نمای کلی مالی
+                    </button>
+                </li>
+                <li>
+                    <button onclick="switchTab('oee')" id="btn-oee" class="nav-item w-full text-right px-6 py-3 flex items-center gap-3 text-slate-300 font-medium">
+                        <i class="fa-solid fa-camera text-center w-5"></i> پایش و OEE
+                    </button>
+                </li>
+                <li>
+                    <button onclick="switchTab('planning')" id="btn-planning" class="nav-item w-full text-right px-6 py-3 flex items-center gap-3 text-slate-300 font-medium">
+                        <i class="fa-solid fa-network-wired text-center w-5"></i> مدیریت ظرفیت
+                    </button>
+                </li>
+                <li>
+                    <button onclick="switchTab('qms')" id="btn-qms" class="nav-item w-full text-right px-6 py-3 flex items-center gap-3 text-slate-300 font-medium">
+                        <i class="fa-solid fa-shield-halved text-center w-5"></i> مدیریت کیفی
+                    </button>
+                </li>
+                <li>
+                    <button onclick="switchTab('mes')" id="btn-mes" class="nav-item w-full text-right px-6 py-3 flex items-center gap-3 text-slate-300 font-medium">
+                        <i class="fa-solid fa-stopwatch text-center w-5"></i> پیش‌بینی تولید
+                    </button>
+                </li>
+                <li>
+                    <button onclick="switchTab('hr')" id="btn-hr" class="nav-item w-full text-right px-6 py-3 flex items-center gap-3 text-slate-300 font-medium">
+                        <i class="fa-solid fa-users-gear text-center w-5"></i> مهارت و پرسنل
+                    </button>
+                </li>
+            </ul>
+        </nav>
+        
+        <div class="p-4 border-t border-slate-800 text-center">
+            <p class="text-xs text-slate-500">گزارش تحول دیجیتال<br>نسخه تعاملی ۱.۰</p>
+        </div>
+    </aside>
+
+    <main class="flex-1 h-full overflow-y-auto relative bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdHRlcm4gaWQ9InNtYWxsR3JpZCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEwIiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48cGF0aCBkPSJNMTAgMEwwIDBMMCAxMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJyZ2JhKDI1NSwyNTUsMjU1LDAuMDMpIiBzdHJva2Utd2lkdGg9IjEiLz48L3BhdHRlcm4+PHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiBmaWxsPSJ1cmwoI3NtYWxsR3JpZCkiLz48cGF0aCBkPSJNNDAgMEwwIDBMMCA0MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJyZ2JhKDI1NSwyNTUsMjU1LDAuMDUpIiBzdHJva2Utd2lkdGg9IjEiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9InVybCgjZ3JpZCkiLz48L3N2Zz4=')]">
+        
+        <!-- Mobile Header -->
+        <div class="md:hidden glass-panel p-4 flex justify-between items-center sticky top-0 z-30">
+            <h1 class="font-bold text-white"><i class="fa-solid fa-microchip text-accent ml-2"></i> داشبورد هوشمندسازی</h1>
+            <button class="text-white text-xl"><i class="fa-solid fa-bars"></i></button>
+        </div>
+
+        <div class="p-6 md:p-10 max-w-6xl mx-auto">
+
+            <section id="tab-dashboard" class="tab-content active">
+                <header class="mb-10">
+                    <h2 class="text-3xl md:text-4xl font-bold text-white mb-3">نمای کلی <span class="gradient-text">سودآوری استراتژیک</span></h2>
+                    <p class="text-slate-400 text-lg">خلاصه‌ای از دستاوردهای مالی و عملیاتی پیاده‌سازی سیستم‌های هوشمند.</p>
+                </header>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                    <!-- KPI Card 1 -->
+                    <div class="glass-panel p-8 rounded-2xl relative overflow-hidden group">
+                        <div class="absolute -left-10 -bottom-10 opacity-10 group-hover:opacity-20 transition-opacity">
+                            <i class="fa-solid fa-arrow-trend-up text-9xl text-accent"></i>
+                        </div>
+                        <h3 class="text-slate-300 font-semibold mb-2 text-lg">بازه رشد راندمان تولید</h3>
+                        <div class="flex items-baseline gap-2 mb-4">
+                            <span class="font-en text-5xl md:text-6xl font-bold text-white">2% <span class="text-2xl text-slate-500">تا</span> 30%</span>
+                        </div>
+                        <p class="text-slate-400">ناشی از مدیریت ظرفیت، پایش اتوماتیک و کاهش توقفات پنهان. معادل آزادسازی ظرفیت بدون نیاز به سرمایه‌گذاری جدید.</p>
+                    </div>
+
+                    <!-- KPI Card 2 -->
+                    <div class="glass-panel p-8 rounded-2xl relative overflow-hidden group">
+                        <div class="absolute -left-10 -bottom-10 opacity-10 group-hover:opacity-20 transition-opacity">
+                            <i class="fa-solid fa-recycle text-9xl text-primary"></i>
+                        </div>
+                        <h3 class="text-slate-300 font-semibold mb-2 text-lg">بازه کاهش ضایعات (Scrap)</h3>
+                        <div class="flex items-baseline gap-2 mb-4">
+                            <span class="font-en text-5xl md:text-6xl font-bold text-white">5% <span class="text-2xl text-slate-500">تا</span> 15%</span>
+                        </div>
+                        <p class="text-slate-400">ناشی از کنترل کیفی هوشمند و تخصیص مهارتی پرسنل. صرفه‌جویی مستقیم در مصرف مواد اولیه (مس، پلیمر و سوکت).</p>
+                    </div>
+                </div>
+
+                <div class="glass-panel p-6 rounded-2xl mb-8">
+                    <h3 class="text-xl font-bold text-white mb-6 border-r-4 border-accent pr-3">اقدامات کلیدی انجام شده</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                        <div class="bg-slate-800/50 p-4 rounded-xl flex items-start gap-4 border border-slate-700 hover:border-accent transition-colors">
+                            <div class="bg-accent/20 p-3 rounded-lg text-accent"><i class="fa-solid fa-camera"></i></div>
+                            <div>
+                                <h4 class="font-bold text-white mb-1">پردازش تصویر و OEE</h4>
+                                <p class="text-sm text-slate-400">ثبت اتوماتیک داده‌ها بدون دخالت دست.</p>
+                            </div>
+                        </div>
+                        <div class="bg-slate-800/50 p-4 rounded-xl flex items-start gap-4 border border-slate-700 hover:border-accent transition-colors">
+                            <div class="bg-primary/20 p-3 rounded-lg text-primary"><i class="fa-solid fa-network-wired"></i></div>
+                            <div>
+                                <h4 class="font-bold text-white mb-1">پلتفرم برنامه‌ریزی</h4>
+                                <p class="text-sm text-slate-400">تخصیص بهینه برنامه به ماشین‌آلات.</p>
+                            </div>
+                        </div>
+                        <div class="bg-slate-800/50 p-4 rounded-xl flex items-start gap-4 border border-slate-700 hover:border-accent transition-colors">
+                            <div class="bg-emerald-500/20 p-3 rounded-lg text-emerald-400"><i class="fa-solid fa-users-gear"></i></div>
+                            <div>
+                                <h4 class="font-bold text-white mb-1">ماتریس مهارت</h4>
+                                <p class="text-sm text-slate-400">تخصیص نیروی کار بر اساس مهارت.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tab-oee" class="tab-content">
+                <header class="mb-8">
+                    <h2 class="text-3xl font-bold text-white mb-3">پایش تصویر و <span class="gradient-text">استخراج OEE</span></h2>
+                    <p class="text-slate-400">ایجاد شفافیت کامل با استفاده از بینایی ماشین و حذف فرم‌های کاغذی.</p>
+                </header>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="space-y-6">
+                        <div class="glass-panel p-6 rounded-2xl">
+                            <h3 class="text-xl font-bold text-accent mb-4"><i class="fa-solid fa-eye ml-2"></i>شفافیت وضع موجود</h3>
+                            <ul class="space-y-4 text-slate-300">
+                                <li class="flex items-start gap-3">
+                                    <i class="fa-solid fa-check-circle text-primary mt-1"></i>
+                                    <span><strong>پایش اتوماتیک:</strong> نظارت آنلاین ماشین‌آلات جهت شناسایی لحظه‌ای وضعیت کاری.</span>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <i class="fa-solid fa-check-circle text-primary mt-1"></i>
+                                    <span><strong>محاسبه واقعی:</strong> استخراج دقیق پارامترهای در دسترس بودن، عملکرد و کیفیت بدون دخالت انسانی.</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="bg-accent/10 border border-accent/30 p-5 rounded-2xl">
+                            <h4 class="font-bold text-accent mb-2"><i class="fa-solid fa-sack-dollar ml-2"></i>دستاورد مالی</h4>
+                            <p class="text-slate-300 text-sm leading-relaxed">شناسایی توقفات پنهان (Micro-stops) دستگاه‌ها که قبلاً ثبت نمی‌شد، منجر به افزایش زمان مفید تولید و کاهش قابل توجه هزینه‌های سربار ماشین‌آلات گردید.</p>
+                        </div>
+                    </div>
+                    
+                    <!-- OEE Dashboard Mockup -->
+                    <div class="glass-panel p-6 rounded-2xl border border-slate-700 flex flex-col justify-between">
+                        <div class="flex justify-between items-center mb-6 border-b border-slate-700 pb-4">
+                            <h3 class="font-bold text-white font-en">Live OEE Monitor</h3>
+                            <span class="bg-emerald-500/20 text-emerald-400 text-xs px-2 py-1 rounded-full animate-pulse flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span> Online</span>
+                        </div>
+                        
+                        <div class="grid grid-cols-3 gap-4 mb-8">
+                            <div class="text-center">
+                                <div class="relative w-20 h-20 mx-auto mb-2">
+                                    <svg viewBox="0 0 36 36" class="w-full h-full text-accent drop-shadow-lg">
+                                        <path class="text-slate-700" stroke-width="3" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                        <path class="text-primary" stroke-width="3" stroke-dasharray="87, 100" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                    </svg>
+                                    <div class="absolute inset-0 flex items-center justify-center text-white font-en font-bold text-sm">87%</div>
+                                </div>
+                                <span class="text-xs text-slate-400 block">Overall OEE</span>
+                            </div>
+                            <div class="text-center">
+                                <div class="relative w-20 h-20 mx-auto mb-2">
+                                    <svg viewBox="0 0 36 36" class="w-full h-full text-accent drop-shadow-lg">
+                                        <path class="text-slate-700" stroke-width="3" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                        <path class="text-accent" stroke-width="3" stroke-dasharray="92, 100" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                    </svg>
+                                    <div class="absolute inset-0 flex items-center justify-center text-white font-en font-bold text-sm">92%</div>
+                                </div>
+                                <span class="text-xs text-slate-400 block">Availability</span>
+                            </div>
+                            <div class="text-center">
+                                <div class="relative w-20 h-20 mx-auto mb-2">
+                                    <svg viewBox="0 0 36 36" class="w-full h-full text-accent drop-shadow-lg">
+                                        <path class="text-slate-700" stroke-width="3" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                        <path class="text-emerald-400" stroke-width="3" stroke-dasharray="99, 100" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                    </svg>
+                                    <div class="absolute inset-0 flex items-center justify-center text-white font-en font-bold text-sm">99%</div>
+                                </div>
+                                <span class="text-xs text-slate-400 block">Quality</span>
+                            </div>
+                        </div>
+                        
+                        <div class="h-24 w-full bg-slate-900 rounded-lg relative overflow-hidden p-2">
+                            <svg viewBox="0 0 200 50" preserveAspectRatio="none" class="w-full h-full">
+                                <path d="M0,50 L0,30 Q20,20 40,35 T80,25 T120,40 T160,20 T200,30 L200,50 Z" fill="rgba(34, 211, 238, 0.1)"></path>
+                                <path class="chart-line" d="M0,30 Q20,20 40,35 T80,25 T120,40 T160,20 T200,30" fill="none" stroke="#22d3ee" stroke-width="2"></path>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tab-planning" class="tab-content">
+                <header class="mb-8">
+                    <h2 class="text-3xl font-bold text-white mb-3">مدیریت ظرفیت و <span class="gradient-text">تخصیص هوشمند</span></h2>
+                    <p class="text-slate-400">شناخت دقیق ظرفیت تولید و هدف‌گذاری هوشمند بر اساس دیتای واقعی.</p>
+                </header>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div class="glass-panel p-6 rounded-2xl text-center hover:-translate-y-2 transition-transform duration-300">
+                        <div class="w-16 h-16 rounded-full bg-slate-800 mx-auto flex items-center justify-center text-2xl text-primary mb-4 shadow-lg border border-primary/30"><i class="fa-solid fa-chart-pie"></i></div>
+                        <h3 class="font-bold text-white mb-2">۱. شناخت ظرفیت</h3>
+                        <p class="text-sm text-slate-400">محاسبه دقیق ظرفیت‌های خالی خطوط برای پذیرش سفارشات استراتژیک جدید.</p>
+                    </div>
+                    <div class="glass-panel p-6 rounded-2xl text-center hover:-translate-y-2 transition-transform duration-300">
+                        <div class="w-16 h-16 rounded-full bg-slate-800 mx-auto flex items-center justify-center text-2xl text-accent mb-4 shadow-lg border border-accent/30"><i class="fa-solid fa-bullseye"></i></div>
+                        <h3 class="font-bold text-white mb-2">۲. اهداف برنامه‌ریزی</h3>
+                        <p class="text-sm text-slate-400">تنظیم اهداف تولید کاملاً متناسب با توان واقعی هر دستگاه بدون حدس و گمان.</p>
+                    </div>
+                    <div class="glass-panel p-6 rounded-2xl text-center hover:-translate-y-2 transition-transform duration-300">
+                        <div class="w-16 h-16 rounded-full bg-slate-800 mx-auto flex items-center justify-center text-2xl text-emerald-400 mb-4 shadow-lg border border-emerald-400/30"><i class="fa-solid fa-network-wired"></i></div>
+                        <h3 class="font-bold text-white mb-2">۳. تخصیص بهینه</h3>
+                        <p class="text-sm text-slate-400">توزیع اتوماتیک برنامه‌ها برای به حداقل رساندن زمان تغییر قالب (Setup Time).</p>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-r from-primary/20 to-transparent border-r-4 border-primary p-6 rounded-xl">
+                    <div class="flex items-start gap-4">
+                        <i class="fa-solid fa-lightbulb text-3xl text-primary mt-1"></i>
+                        <div>
+                            <h4 class="font-bold text-white mb-2 text-lg">ارزش‌آفرینی ظرفیتی</h4>
+                            <p class="text-slate-300">با این سیستم، برنامه‌ریزی‌های غیرواقع‌بینانه حذف شدند. استفاده حداکثری از ظرفیت ماشین‌آلات موجود، نیاز به سرمایه‌گذاری جدید (Capex) را به تعویق انداخته و جریان درآمدی را افزایش داد.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tab-qms" class="tab-content">
+                <header class="mb-8">
+                    <h2 class="text-3xl font-bold text-white mb-3">مدیریت کیفی و <span class="gradient-text">کاهش ضایعات</span></h2>
+                    <p class="text-slate-400">سیستم پیشگیرانه برای جلوگیری از تولید محصول نامنطبق.</p>
+                </header>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                    <!-- Waste Chart -->
+                    <div class="glass-panel p-8 rounded-2xl text-center">
+                        <div class="relative w-48 h-48 mx-auto mb-6">
+                            <!-- Circular Progress for Waste Reduction -->
+                            <svg viewBox="0 0 100 100" class="w-full h-full transform -rotate-90">
+                                <circle cx="50" cy="50" r="45" fill="none" stroke="#1e293b" stroke-width="10"></circle>
+                                <circle cx="50" cy="50" r="45" fill="none" stroke="#10b981" stroke-width="10" stroke-dasharray="283" stroke-dashoffset="100" class="chart-line" style="animation-duration: 1.5s;"></circle>
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                <span class="text-sm text-slate-400 mb-1">کاهش تا</span>
+                                <span class="font-en text-4xl font-bold text-emerald-400">15%</span>
+                            </div>
+                        </div>
+                        <h3 class="text-2xl font-bold text-white">بازه کاهش ضایعات</h3>
+                        <p class="text-emerald-400 font-en text-lg mt-2 font-bold">5% <i class="fa-solid fa-arrow-right mx-2 text-slate-500"></i> 15%</p>
+                    </div>
+
+                    <div class="space-y-6">
+                        <div class="glass-panel p-6 rounded-xl border-l-4 border-emerald-500">
+                            <h3 class="font-bold text-white mb-2 text-lg">پایش و پیشگیری هوشمند</h3>
+                            <p class="text-slate-400 text-sm">استقرار سیستم QMS دیجیتال باعث شناسایی لحظه‌ای انحرافات کیفی در خطوط تولید (مخصوصاً در کریمپینگ و مونتاژ سوکت) شده است و از تولید انبوه قطعه معیوب جلوگیری می‌کند.</p>
+                        </div>
+                        <div class="bg-emerald-500/10 border border-emerald-500/30 p-6 rounded-xl flex items-start gap-4">
+                            <i class="fa-solid fa-money-bill-trend-up text-3xl text-emerald-400"></i>
+                            <div>
+                                <h4 class="font-bold text-emerald-400 mb-2">صرفه‌جویی مستقیم مالی</h4>
+                                <p class="text-slate-300 text-sm">کاهش این حجم از ضایعات در صنعتی که مواد اولیه آن (مس، عایق‌های پلیمری و کانکتورها) گران‌قیمت است، حاشیه سود هر محصول را به شدت افزایش داد.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="tab-mes" class="tab-content">
+                <header class="mb-8">
+                    <h2 class="text-3xl font-bold text-white mb-3">پایش تولید و <span class="gradient-text">پیش‌بینی زمان</span></h2>
+                    <p class="text-slate-400">سیستم MES برای ردیابی قطعات و تخمین زمان اتمام مونتاژ.</p>
+                </header>
+
+                <div class="glass-panel p-8 rounded-2xl mb-8 border border-slate-700">
+                    <div class="flex flex-col md:flex-row gap-8 items-center">
+                        <div class="flex-1 w-full relative h-48 bg-slate-900 rounded-xl overflow-hidden p-4 border border-slate-800">
+                            <div class="absolute top-4 left-4 font-en text-xs text-primary font-bold">Target Time</div>
+                            <div class="absolute bottom-4 left-4 font-en text-xs text-accent font-bold">Actual Predictive</div>
+                            <svg viewBox="0 0 400 150" preserveAspectRatio="none" class="w-full h-full overflow-visible mt-4">
+                                <!-- Target Line -->
+                                <line x1="0" y1="50" x2="400" y2="50" stroke="#3b82f6" stroke-dasharray="8,4" stroke-width="2"></line>
+                                
+                                <!-- Actual Path -->
+                                <path d="M0,120 L50,110 L100,115 L150,80 L200,90 L250,55 L300,65 L350,30 L400,20" fill="none" stroke="#22d3ee" stroke-width="3" class="chart-line"></path>
+                                <circle cx="400" cy="20" r="5" fill="#fff" class="animate-pulse"></circle>
+                            </svg>
+                        </div>
+                        <div class="flex-1 space-y-4">
+                            <h3 class="text-xl font-bold text-white">تخمین داده‌محور (Data-Driven)</h3>
+                            <p class="text-slate-400">با جمع‌آوری داده‌های لحظه‌ای از خطوط، الگوریتم‌ها می‌توانند زمان دقیق پایان مونتاژ یک دسته سیم خاص را پیش‌بینی کنند.</p>
+                            <ul class="space-y-2 text-slate-300">
+                                <li><i class="fa-solid fa-check text-primary ml-2"></i> سیستم هشدار زودهنگام برای تاخیرات.</li>
+                                <li><i class="fa-solid fa-check text-primary ml-2"></i> کنترل دقیق جریان مواد (WIP).</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-accent/10 border border-accent/20 p-5 rounded-xl text-center">
+                    <p class="text-accent font-bold"><i class="fa-solid fa-handshake ml-2"></i> تأثیر اقتصادی: <span class="text-white font-normal ml-2">تحویل به موقع تعهدات (JIT) و جلوگیری کامل از جرایم دیرکرد مشتریان خودروساز.</span></p>
+                </div>
+            </section>
+
+            <section id="tab-hr" class="tab-content">
+                <header class="mb-8">
+                    <h2 class="text-3xl font-bold text-white mb-3">تخصیص بر اساس <span class="gradient-text">مهارت‌های واقعی</span></h2>
+                    <p class="text-slate-400">مدیریت هوشمند منابع انسانی و چیدمان خط بر اساس Skills Matrix.</p>
+                </header>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="space-y-6">
+                        <p class="text-slate-300 leading-relaxed">
+                            حضور پرسنل در خطوط مونتاژ دیگر بر اساس حدس و گمان نیست؛ سیستم با پایش مداوم عملکرد کمی و کیفی، هر فرد را رتبه‌بندی کرده و در ایستگاهی قرار می‌دهد که بالاترین راندمان را دارد.
+                        </p>
+                        <ul class="space-y-4">
+                            <li class="bg-slate-800/50 p-4 rounded-lg flex items-center gap-4">
+                                <i class="fa-solid fa-star text-yellow-500 text-xl"></i>
+                                <span class="text-slate-200">رتبه‌بندی مبتنی بر داده (خروجی و کیفیت).</span>
+                            </li>
+                            <li class="bg-slate-800/50 p-4 rounded-lg flex items-center gap-4">
+                                <i class="fa-solid fa-puzzle-piece text-primary text-xl"></i>
+                                <span class="text-slate-200">ایجاد تعادل در خطوط مونتاژ (Line Balancing).</span>
+                            </li>
+                        </ul>
+                        <div class="bg-primary/20 border-r-4 border-primary p-4 rounded-l-lg">
+                            <strong class="text-primary block mb-1">کاهش هزینه‌ها:</strong>
+                            <span class="text-slate-300 text-sm">افزایش بهره‌وری نیروی کار منجر به کاهش ملموس هزینه‌های سرانه تولید (Labor Cost) شد.</span>
+                        </div>
+                    </div>
+
+                    <!-- Skills Matrix Mockup -->
+                    <div class="glass-panel p-6 rounded-2xl border border-slate-700">
+                        <h3 class="font-bold text-white mb-4 border-b border-slate-700 pb-2">نمایی از Skills Matrix</h3>
+                        <div class="space-y-3">
+                            <div class="grid grid-cols-4 gap-2 text-center text-xs font-bold text-accent mb-2">
+                                <div class="text-right">پرسنل</div>
+                                <div>برش/پرس</div>
+                                <div>مونتاژ</div>
+                                <div>تست</div>
+                            </div>
+                            <!-- Row 1 -->
+                            <div class="grid grid-cols-4 gap-2 items-center bg-slate-800/50 p-2 rounded">
+                                <div class="text-right text-sm text-white">اپراتور ۱</div>
+                                <div class="flex justify-center"><div class="w-4 h-4 rounded-full bg-accent shadow-[0_0_8px_#22d3ee]"></div></div>
+                                <div class="flex justify-center"><div class="w-4 h-4 rounded-full bg-accent shadow-[0_0_8px_#22d3ee]"></div></div>
+                                <div class="flex justify-center"><div class="w-4 h-4 rounded-full bg-accent shadow-[0_0_8px_#22d3ee]"></div></div>
+                            </div>
+                            <!-- Row 2 -->
+                            <div class="grid grid-cols-4 gap-2 items-center bg-slate-800/30 p-2 rounded">
+                                <div class="text-right text-sm text-white">اپراتور ۲</div>
+                                <div class="flex justify-center"><div class="w-4 h-4 rounded-full bg-accent shadow-[0_0_8px_#22d3ee]"></div></div>
+                                <div class="flex justify-center"><div class="w-4 h-4 rounded-full bg-primary opacity-80"></div></div>
+                                <div class="flex justify-center"><div class="w-4 h-4 rounded-full bg-slate-600"></div></div>
+                            </div>
+                            <!-- Row 3 -->
+                            <div class="grid grid-cols-4 gap-2 items-center bg-slate-800/50 p-2 rounded">
+                                <div class="text-right text-sm text-white">اپراتور ۳</div>
+                                <div class="flex justify-center"><div class="w-4 h-4 rounded-full bg-primary opacity-80"></div></div>
+                                <div class="flex justify-center"><div class="w-4 h-4 rounded-full bg-accent shadow-[0_0_8px_#22d3ee]"></div></div>
+                                <div class="flex justify-center"><div class="w-4 h-4 rounded-full bg-slate-600"></div></div>
+                            </div>
+                        </div>
+                        <div class="flex justify-center gap-4 mt-6 text-xs text-slate-400">
+                            <div class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-accent"></span> ماهر</div>
+                            <div class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-primary"></span> متوسط</div>
+                            <div class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-slate-600"></span> نیاز به آموزش</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <script>
+        function switchTab(tabId) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(el => {
+                el.classList.remove('active');
+            });
+            
+            // Show target tab
+            document.getElementById('tab-' + tabId).classList.add('active');
+            
+            // Update active state in sidebar
+            document.querySelectorAll('.nav-item').forEach(el => {
+                el.classList.remove('active');
+            });
+            document.getElementById('btn-' + tabId).classList.add('active');
+
+            // Re-trigger animations by cloning and replacing SVG elements
+            const activeTab = document.getElementById('tab-' + tabId);
+            const charts = activeTab.querySelectorAll('.chart-line');
+            charts.forEach(chart => {
+                chart.style.animation = 'none';
+                chart.offsetHeight; /* trigger reflow */
+                chart.style.animation = null; 
+            });
+        }
+    </script>
+</body>
+</html>
